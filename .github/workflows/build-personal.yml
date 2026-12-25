@@ -1,4 +1,4 @@
-name: 构建 md / mf 个人精简版固件
+name: 构建个人精简版固件
 
 # 仅手动触发。个人特定版本：
 #   - QModem 全功能（锁定 v3.2.0，用户要求 3.2 或以下）
@@ -7,6 +7,17 @@ name: 构建 md / mf 个人精简版固件
 #   - 不含任何主题（官方 bootstrap）、Passwall、EIP93/BBR/RPS/代理调优等
 on:
   workflow_dispatch:
+    inputs:
+      MODEL:
+        description: '选择要编译的机型（all=全部）'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - hg5585f-ct
+          - xg-040g-md
+          - xg-040g-mf
 
 permissions:
   contents: write
@@ -19,6 +30,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ inputs.MODEL == 'all' || inputs.MODEL == '' || matrix.model == inputs.MODEL }}
     name: personal-${{ matrix.model }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -26,6 +38,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # an7581: 烽火 HG5585F-CT
+          - model: hg5585f-ct
+            profile: fiberhome_hg5585f-ct
+            subtarget: an7581
           # an7581: XG-040G-MD（UBI 版）
           - model: xg-040g-md
             profile: nokia_xg-040g-md-ubi
